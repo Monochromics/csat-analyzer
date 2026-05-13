@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+  <title>{% block title %}CSAT Analyzer{% endblock %}</title>
+  <link rel="stylesheet" href="https://assets.ubuntu.com/v1/vanilla-fonts.css">
+  <link rel="stylesheet" href="{{ url_for('static', filename='vanilla.min.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}">
+</head>
+<body>
+  <header id="navigation" class="p-navigation is-dark">
+    <div class="p-navigation__row">
+      <div class="p-navigation__banner">
+        <div class="p-navigation__tagged-logo">
+          <a class="p-navigation__link" href="{{ url_for('csat.upload') }}">
+            <span class="p-navigation__logo-tag">
+              <svg class="p-navigation__logo-icon" fill="#fff" viewBox="0 0 165.5 174.43" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M85.92,174.43a87.22,87.22,0,1,1,87.21-87.22A87.32,87.32,0,0,1,85.92,174.43Zm0-159.42a72.21,72.21,0,1,0,72.2,72.2A72.29,72.29,0,0,0,85.92,15Z" transform="translate(-3.71 0)"/></svg>
+            </span>
+            <span class="p-navigation__logo-title">CSAT Analyzer</span>
+          </a>
+        </div>
+      </div>
+      <nav class="p-navigation__nav" aria-label="primary">
+        <ul class="p-navigation__items">
+          <li class="p-navigation__item">
+            <a class="p-navigation__link" href="{{ url_for('csat.upload') }}">New report</a>
+          </li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="p-strip--light is-shallow">
+    <div class="row">
+      <div class="col-12">
+        <p class="p-text--small u-text--muted u-no-margin--bottom">
+          Canonical Support Engineering · CSAT Analyzer
+        </p>
+      </div>
+    </div>
+  </footer>
+
+  {% block scripts %}{% endblock %}
+</body>
+</html>

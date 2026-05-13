@@ -1,0 +1,101 @@
+{% extends "base.html.j2" %}
+{% block title %}New CSAT report — CSAT Analyzer{% endblock %}
+{% block content %}
+<section class="p-strip">
+  <div class="row">
+    <div class="col-8">
+      <h1>Generate a CSAT case report</h1>
+      <p class="p-heading--5 u-no-padding--top">
+        Upload the three Salesforce reports exported for a single closed case. The
+        tool merges the survey response, case feed, and case history with the
+        configured Ubuntu Pro service description, queries the local Gemma model,
+        and produces a manager-ready PDF.
+      </p>
+    </div>
+  </div>
+</section>
+
+{% if error %}
+<section class="p-strip is-shallow">
+  <div class="row">
+    <div class="col-8">
+      <div class="p-notification--negative">
+        <div class="p-notification__content">
+          <h5 class="p-notification__title">Upload failed</h5>
+          <p class="p-notification__message">{{ error }}</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<section class="p-strip is-shallow">
+  <div class="row">
+    <div class="col-8">
+      <form class="p-form p-form--stacked"
+            method="POST"
+            action="{{ url_for('csat.analyze') }}"
+            enctype="multipart/form-data">
+        <div class="p-form__group p-form-validation">
+          <label class="p-form__label" for="survey">SurveyMonkey Responses with Case</label>
+          <div class="p-form__control">
+            <input type="file" id="survey" name="survey" accept=".csv" required>
+          </div>
+          <p class="p-form-help-text">
+            Expected columns: <code>Case: Case Number</code>,
+            <code>Case: Title</code>, <code>Case: Description</code>,
+            <code>Question Name</code>, <code>Response</code>,
+            <code>SurveyMonkey Response: Created Date</code>.
+            Title and description are read from the first row that has them.
+          </p>
+        </div>
+
+        <div class="p-form__group p-form-validation">
+          <label class="p-form__label" for="feed">Cases with Case Feed Items</label>
+          <div class="p-form__control">
+            <input type="file" id="feed" name="feed" accept=".csv" required>
+          </div>
+          <p class="p-form-help-text">
+            Expected columns: <code>Feed Item Type</code>, <code>Body</code>,
+            <code>Created By: Full Name</code>, <code>Created By: Role: Name</code>,
+            <code>Created Date</code>.
+          </p>
+        </div>
+
+        <div class="p-form__group p-form-validation">
+          <label class="p-form__label" for="history">Case History Report</label>
+          <div class="p-form__control">
+            <input type="file" id="history" name="history" accept=".csv" required>
+          </div>
+          <p class="p-form-help-text">
+            Expected columns: <code>Edited By</code>, <code>Field / Event</code>,
+            <code>Old Value</code>, <code>New Value</code>, <code>Edit Date</code>.
+          </p>
+        </div>
+
+        <div class="u-clearfix u-sv1">
+          <button type="submit" class="p-button--positive u-float-right">
+            Generate report
+          </button>
+          <button type="reset" class="p-button u-float-right">Reset</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="col-4">
+      <div class="p-card">
+        <h3 class="p-card__title p-heading--5">What's in the PDF</h3>
+        <ul class="p-list">
+          <li class="p-list__item">Executive summary with NPS bucket</li>
+          <li class="p-list__item">Survey responses (numeric + free-form)</li>
+          <li class="p-list__item">Sentiment drivers from the conversation</li>
+          <li class="p-list__item">Waiting-state durations from case history</li>
+          <li class="p-list__item">Alignment to the Ubuntu Pro service description</li>
+          <li class="p-list__item">Manager action items</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

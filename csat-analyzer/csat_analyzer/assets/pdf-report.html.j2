@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>CSAT Report · Case {{ dossier.case_number or '—' }}</title>
+  <link rel="stylesheet" href="https://assets.ubuntu.com/v1/vanilla-fonts.css">
+  <style>
+    @page {
+      size: A4;
+      margin: 18mm 16mm 18mm 16mm;
+      @bottom-left {
+        content: "Canonical Support Engineering · CSAT Analysis";
+        font-family: "Ubuntu Sans", sans-serif;
+        font-size: 8pt;
+        color: #707070;
+      }
+      @bottom-right {
+        content: counter(page) " / " counter(pages);
+        font-family: "Ubuntu Sans", sans-serif;
+        font-size: 8pt;
+        color: #707070;
+      }
+    }
+    body {
+      font-family: "Ubuntu Sans", "Ubuntu", sans-serif;
+      color: #111;
+      font-size: 10pt;
+      line-height: 1.5;
+      margin: 0;
+    }
+    .report-header {
+      border-bottom: 3px solid #772953;
+      padding-bottom: 0.5rem;
+      margin-bottom: 1.25rem;
+    }
+    .report-header h1 {
+      margin: 0 0 0.25rem 0;
+      font-size: 22pt;
+      font-weight: 300;
+      color: #111;
+    }
+    .report-header .meta {
+      color: #666;
+      font-size: 9pt;
+    }
+    .report-header .case-title {
+      margin-top: 0.4rem;
+      font-size: 13pt;
+      color: #333;
+      font-weight: 400;
+    }
+    .case-description {
+      white-space: pre-wrap;
+      font-size: 9.5pt;
+    }
+    h2 {
+      margin-top: 1.5rem;
+      margin-bottom: 0.5rem;
+      font-size: 14pt;
+      color: #772953;
+      border-bottom: 1px solid #cdcdcd;
+      padding-bottom: 0.25rem;
+      font-weight: 400;
+      page-break-after: avoid;
+    }
+    h3 {
+      margin-top: 0.75rem;
+      margin-bottom: 0.4rem;
+      font-size: 11pt;
+      font-weight: 400;
+      color: #333;
+      page-break-after: avoid;
+    }
+    p {
+      margin: 0.25rem 0 0.6rem 0;
+    }
+    .nps-badge {
+      display: inline-block;
+      padding: 0.4rem 0.9rem;
+      border-radius: 3px;
+      color: #fff;
+      font-weight: 400;
+      font-size: 12pt;
+      letter-spacing: 0.02em;
+    }
+    .nps-badge.detractor { background-color: #c7162b; }
+    .nps-badge.passive   { background-color: #f99b11; color: #111; }
+    .nps-badge.promoter  { background-color: #0e8420; }
+    .nps-badge.unknown   { background-color: #707070; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 0.5rem 0 1rem 0;
+      font-size: 9pt;
+    }
+    th, td {
+      text-align: left;
+      padding: 0.4rem 0.5rem;
+      border-bottom: 1px solid #e5e5e5;
+      vertical-align: top;
+    }
+    th {
+      background-color: #f7f7f7;
+      font-weight: 400;
+      color: #444;
+      border-bottom: 2px solid #cdcdcd;
+    }
+    blockquote {
+      border-left: 3px solid #772953;
+      padding: 0.25rem 0.75rem;
+      margin: 0.4rem 0 0.8rem 0;
+      color: #222;
+      background: #fafafa;
+    }
+    .timeline-row.is-customer td { background-color: #fdf3f4; }
+    .timeline-row.is-support td  { background-color: #f3f7fd; }
+    .timeline-row.is-system td   { background-color: #fafafa; color: #555; }
+    .timeline-body {
+      white-space: pre-wrap;
+      font-size: 9pt;
+      color: #333;
+      margin-top: 0.25rem;
+      overflow-wrap: anywhere;
+    }
+    ul {
+      margin: 0.25rem 0 0.75rem 1.25rem;
+      padding: 0;
+    }
+    ul li {
+      margin-bottom: 0.25rem;
+    }
+    .section { page-break-inside: avoid; }
+    .meta-grid {
+      display: flex;
+      gap: 2rem;
+      margin-top: 0.5rem;
+      font-size: 9pt;
+      color: #444;
+    }
+    .meta-grid div { min-width: 0; }
+    .meta-grid .label {
+      color: #707070;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      font-size: 7.5pt;
+      margin-bottom: 0.1rem;
+    }
+    code {
+      font-family: "Ubuntu Sans Mono", "Ubuntu Mono", monospace;
+      font-size: 0.9em;
+      background: #f3f3f3;
+      padding: 0 0.2em;
+      border-radius: 2px;
+    }
+  </style>
+</head>
+<body>
+  <header class="report-header">
+    <h1>CSAT Case Analysis</h1>
+    <div class="meta">
+      Case <strong>{{ dossier.case_number or '—' }}</strong> ·
+      Generated {{ generated_at | fmt_dt }}
+    </div>
+    {% if dossier.case_title %}
+      <div class="case-title">{{ dossier.case_title }}</div>
+    {% endif %}
+  </header>
+
+  <section class="section">
+    <h2>Executive summary</h2>
+    <p>
+      {% if dossier.nps_bucket %}
+        <span class="nps-badge {{ dossier.nps_bucket.value }}">
+          NPS {{ dossier.nps_score }} · {{ dossier.nps_bucket.value | capitalize }}
+        </span>
+      {% else %}
+        <span class="nps-badge unknown">No NPS score in survey responses</span>
+      {% endif %}
+    </p>
+    {% if dossier.case_description %}
+      <h3>Case description</h3>
+      <blockquote class="case-description">{{ dossier.case_description }}</blockquote>
+    {% endif %}
+    <div class="meta-grid">
+      <div>
+        <div class="label">First contact</div>
+        <div>{{ dossier.first_contact_at | fmt_dt }}</div>
+      </div>
+      <div>
+        <div class="label">Last contact</div>
+        <div>{{ dossier.last_contact_at | fmt_dt }}</div>
+      </div>
+      <div>
+        <div class="label">Timeline events</div>
+        <div>{{ dossier.timeline | length }}</div>
+      </div>
+      <div>
+        <div class="label">Survey responses</div>
+        <div>{{ dossier.survey_responses | length }}</div>
+      </div>
+    </div>
+    <p>{{ analysis.root_cause_theme }}</p>
+  </section>
+
+  <section class="section">
+    <h2>Survey responses</h2>
+    {% set numeric = dossier.survey_responses | selectattr('numeric_response', 'ne', None) | list %}
+    {% set freeform = dossier.survey_responses | rejectattr('numeric_response', 'ne', None) | list %}
+    {% if numeric %}
+      <h3>Numeric</h3>
+      <table>
+        <thead><tr><th>Question</th><th>Score</th><th>Submitted</th></tr></thead>
+        <tbody>
+        {% for r in numeric %}
+          <tr>
+            <td>{{ r.question }}</td>
+            <td>{{ r.numeric_response }}</td>
+            <td>{{ r.created_at | fmt_dt }}</td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    {% endif %}
+    {% if freeform %}
+      <h3>Free-form feedback</h3>
+      {% for r in freeform %}
+        <p><strong>{{ r.question }}</strong></p>
+        <blockquote>{{ r.response }}</blockquote>
+      {% endfor %}
+    {% endif %}
+    {% if not numeric and not freeform %}
+      <p>No survey responses were present in the upload.</p>
+    {% endif %}
+  </section>
+
+  <section class="section">
+    <h2>Sentiment drivers</h2>
+    <ul>
+    {% for s in analysis.sentiment_drivers %}
+      <li>{{ s }}</li>
+    {% endfor %}
+    </ul>
+  </section>
+
+  <section class="section">
+    <h2>Waiting-state analysis</h2>
+    {% if dossier.waiting_periods %}
+      <table>
+        <thead><tr><th>State</th><th>Started</th><th>Ended</th><th>Duration</th></tr></thead>
+        <tbody>
+        {% for w in dossier.waiting_periods %}
+          <tr>
+            <td>{{ w.state }}</td>
+            <td>{{ w.started_at | fmt_dt }}</td>
+            <td>{{ w.ended_at | fmt_dt }}</td>
+            <td>{{ w.duration_hours | fmt_duration }}</td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <p>No status changes were recorded in the case history.</p>
+    {% endif %}
+    <p>{{ analysis.response_time_observations }}</p>
+  </section>
+
+  <section class="section">
+    <h2>Service alignment</h2>
+    <p>{{ analysis.service_alignment }}</p>
+  </section>
+
+  <section>
+    <h2>Case timeline</h2>
+    <table>
+      <thead><tr><th style="width: 16%">When</th><th style="width: 18%">Actor</th><th style="width: 14%">Role</th><th>Event</th></tr></thead>
+      <tbody>
+      {% for e in dossier.timeline %}
+        {% set role_class = 'is-system' %}
+        {% if e.actor_role %}
+          {% set role_lower = e.actor_role | lower %}
+          {% if 'sts' in role_lower or 'support' in role_lower or 'engineer' in role_lower %}
+            {% set role_class = 'is-support' %}
+          {% elif 'system' not in role_lower and 'automation' not in role_lower %}
+            {% set role_class = 'is-customer' %}
+          {% endif %}
+        {% endif %}
+        <tr class="timeline-row {{ role_class }}">
+          <td>{{ e.timestamp | fmt_dt }}</td>
+          <td>{{ e.actor }}</td>
+          <td>{{ e.actor_role or '—' }}</td>
+          <td>
+            {{ e.summary }}
+            {% if e.body %}<div class="timeline-body">{{ e.body }}</div>{% endif %}
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </section>
+
+  <section class="section">
+    <h2>Recommendations</h2>
+    <ul>
+    {% for r in analysis.recommendations %}
+      <li>{{ r }}</li>
+    {% endfor %}
+    </ul>
+  </section>
+
+  <section class="section">
+    <h2>For manager attention</h2>
+    <ul>
+    {% for a in analysis.manager_attention_items %}
+      <li>{{ a }}</li>
+    {% endfor %}
+    </ul>
+  </section>
+</body>
+</html>

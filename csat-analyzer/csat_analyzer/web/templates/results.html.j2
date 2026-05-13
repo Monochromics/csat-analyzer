@@ -1,0 +1,31 @@
+{% extends "base.html.j2" %}
+{% block title %}Report ready — CSAT Analyzer{% endblock %}
+{% block content %}
+<section class="p-strip">
+  <div class="row">
+    <div class="col-8">
+      <h1>Report ready</h1>
+      <div class="p-notification--positive">
+        <div class="p-notification__content">
+          <h5 class="p-notification__title">Analysis complete</h5>
+          <p class="p-notification__message">
+            The CSAT report PDF has been generated
+            {% if job.case_number %}for case <strong>{{ job.case_number }}</strong>{% endif %}.
+          </p>
+        </div>
+      </div>
+      <p class="p-heading--5">
+        <code>{{ job.pdf_path.name }}</code>
+      </p>
+      <p class="p-text--small u-text--muted">
+        Generated {{ job.finished_at.strftime('%Y-%m-%d %H:%M:%S') if job.finished_at else '' }} ·
+        Job <code>{{ job.id }}</code>
+      </p>
+      <p class="u-sv3">
+        <a href="{{ pdf_url }}" class="p-button--positive">Download PDF</a>
+        <a href="{{ url_for('csat.upload') }}" class="p-button">Analyze another case</a>
+      </p>
+    </div>
+  </div>
+</section>
+{% endblock %}

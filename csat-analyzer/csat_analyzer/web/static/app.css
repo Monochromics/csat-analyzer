@@ -1,0 +1,31 @@
+/* Minimal overrides on top of Vanilla Framework. */
+
+.p-navigation.is-dark {
+  background-color: #262626;
+}
+
+.p-navigation__logo-tag {
+  background-color: #E95420; /* Ubuntu orange */
+}
+
+.p-card {
+  border-top: 3px solid #772953; /* Canonical aubergine accent */
+}
+
+input[type="file"] {
+  font-family: inherit;
+  padding: 0.4rem 0;
+  width: 100%;
+}
+
+code {
+  font-family: "Ubuntu Sans Mono", "Ubuntu Mono", monospace;
+  font-size: 0.9em;
+  background: #f3f3f3;
+  padding: 0 0.2em;
+  border-radius: 2px;
+}
+
+footer.p-strip--light {
+  margin-top: 3rem;
+}

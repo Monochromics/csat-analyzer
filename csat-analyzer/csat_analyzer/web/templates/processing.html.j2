@@ -1,0 +1,75 @@
+{% extends "base.html.j2" %}
+{% block title %}Processing — CSAT Analyzer{% endblock %}
+{% block content %}
+<section class="p-strip">
+  <div class="row">
+    <div class="col-8">
+      <h1>Generating report</h1>
+      <div id="status-notification" class="p-notification--information">
+        <div class="p-notification__content">
+          <h5 class="p-notification__title" id="status-title">
+            {{ job.state.value | replace('_', ' ') | title }}
+          </h5>
+          <p class="p-notification__message" id="status-message">{{ job.message }}</p>
+        </div>
+      </div>
+      <p class="p-text--small u-text--muted">
+        Job ID <code>{{ job.id }}</code> · started {{ job.created_at.strftime('%H:%M:%S') }}
+      </p>
+      <p class="p-text--small u-text--muted" id="error-detail" style="display: none; white-space: pre-wrap;"></p>
+    </div>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}
+<script>
+(function() {
+  var statusUrl = "{{ url_for('csat.job_status_json', job_id=job.id) }}";
+  var notification = document.getElementById("status-notification");
+  var title = document.getElementById("status-title");
+  var message = document.getElementById("status-message");
+  var errorDetail = document.getElementById("error-detail");
+
+  function titleCase(s) {
+    return s.replace(/_/g, " ").replace(/\b\w/g, function(c) { return c.toUpperCase(); });
+  }
+
+  function setNotificationClass(state) {
+    notification.className = "";
+    if (state === "failed") {
+      notification.classList.add("p-notification--negative");
+    } else if (state === "done") {
+      notification.classList.add("p-notification--positive");
+    } else {
+      notification.classList.add("p-notification--information");
+    }
+  }
+
+  function tick() {
+    fetch(statusUrl, { cache: "no-store" })
+      .then(function(r) { return r.json(); })
+      .then(function(data) {
+        title.textContent = titleCase(data.state);
+        message.textContent = data.error || data.message || "";
+        setNotificationClass(data.state);
+        if (data.error) {
+          errorDetail.style.display = "block";
+          errorDetail.textContent = data.error;
+        }
+        if (data.state === "done" && data.results_url) {
+          window.location = data.results_url;
+          return;
+        }
+        if (data.state === "failed") {
+          return;
+        }
+        setTimeout(tick, 2000);
+      })
+      .catch(function() {
+        setTimeout(tick, 4000);
+      });
+  }
+  setTimeout(tick, 1200);
+})();
+</script>
+{% endblock %}
