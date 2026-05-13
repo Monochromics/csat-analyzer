@@ -112,16 +112,6 @@
       color: #222;
       background: #fafafa;
     }
-    .timeline-row.is-customer td { background-color: #fdf3f4; }
-    .timeline-row.is-support td  { background-color: #f3f7fd; }
-    .timeline-row.is-system td   { background-color: #fafafa; color: #555; }
-    .timeline-body {
-      white-space: pre-wrap;
-      font-size: 9pt;
-      color: #333;
-      margin-top: 0.25rem;
-      overflow-wrap: anywhere;
-    }
     ul {
       margin: 0.25rem 0 0.75rem 1.25rem;
       padding: 0;
@@ -191,10 +181,6 @@
         <div>{{ dossier.last_contact_at | fmt_dt }}</div>
       </div>
       <div>
-        <div class="label">Timeline events</div>
-        <div>{{ dossier.timeline | length }}</div>
-      </div>
-      <div>
         <div class="label">Survey responses</div>
         <div>{{ dossier.survey_responses | length }}</div>
       </div>
@@ -243,59 +229,13 @@
   </section>
 
   <section class="section">
-    <h2>Waiting-state analysis</h2>
-    {% if dossier.waiting_periods %}
-      <table>
-        <thead><tr><th>State</th><th>Started</th><th>Ended</th><th>Duration</th></tr></thead>
-        <tbody>
-        {% for w in dossier.waiting_periods %}
-          <tr>
-            <td>{{ w.state }}</td>
-            <td>{{ w.started_at | fmt_dt }}</td>
-            <td>{{ w.ended_at | fmt_dt }}</td>
-            <td>{{ w.duration_hours | fmt_duration }}</td>
-          </tr>
-        {% endfor %}
-        </tbody>
-      </table>
-    {% else %}
-      <p>No status changes were recorded in the case history.</p>
-    {% endif %}
+    <h2>Response time</h2>
     <p>{{ analysis.response_time_observations }}</p>
   </section>
 
   <section class="section">
     <h2>Service alignment</h2>
     <p>{{ analysis.service_alignment }}</p>
-  </section>
-
-  <section>
-    <h2>Case timeline</h2>
-    <table>
-      <thead><tr><th style="width: 16%">When</th><th style="width: 18%">Actor</th><th style="width: 14%">Role</th><th>Event</th></tr></thead>
-      <tbody>
-      {% for e in dossier.timeline %}
-        {% set role_class = 'is-system' %}
-        {% if e.actor_role %}
-          {% set role_lower = e.actor_role | lower %}
-          {% if 'sts' in role_lower or 'support' in role_lower or 'engineer' in role_lower %}
-            {% set role_class = 'is-support' %}
-          {% elif 'system' not in role_lower and 'automation' not in role_lower %}
-            {% set role_class = 'is-customer' %}
-          {% endif %}
-        {% endif %}
-        <tr class="timeline-row {{ role_class }}">
-          <td>{{ e.timestamp | fmt_dt }}</td>
-          <td>{{ e.actor }}</td>
-          <td>{{ e.actor_role or '—' }}</td>
-          <td>
-            {{ e.summary }}
-            {% if e.body %}<div class="timeline-body">{{ e.body }}</div>{% endif %}
-          </td>
-        </tr>
-      {% endfor %}
-      </tbody>
-    </table>
   </section>
 
   <section class="section">
