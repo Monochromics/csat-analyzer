@@ -7,7 +7,11 @@
   <style>
     @page {
       size: A4;
-      margin: 18mm 16mm 18mm 16mm;
+      margin: 22mm 16mm 18mm 16mm;
+      @top-right {
+        content: element(pageLogo);
+        vertical-align: middle;
+      }
       @bottom-left {
         content: "Canonical Support Engineering · CSAT Analysis";
         font-family: "Ubuntu Sans", sans-serif;
@@ -27,6 +31,14 @@
       font-size: 10pt;
       line-height: 1.5;
       margin: 0;
+    }
+    .page-logo {
+      position: running(pageLogo);
+    }
+    .page-logo img {
+      display: block;
+      width: 28mm;
+      height: auto;
     }
     .report-header {
       border-bottom: 3px solid #772953;
@@ -145,6 +157,10 @@
   </style>
 </head>
 <body>
+  <div class="page-logo">
+    <img src="ubuntu-logo.svg" alt="Ubuntu">
+  </div>
+
   <header class="report-header">
     <h1>CSAT Case Analysis</h1>
     <div class="meta">
