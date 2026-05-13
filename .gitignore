@@ -1,3 +1,4 @@
 .workshop.lock
 workshop.yaml
 *.pyc
+*service-description.txt
