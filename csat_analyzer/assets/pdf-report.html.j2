@@ -156,7 +156,7 @@
     {% endif %}
   </header>
 
-  <section class="section">
+  <section>
     <h2>Executive summary</h2>
     <p>
       {% if dossier.nps_bucket %}
@@ -179,10 +179,6 @@
       <div>
         <div class="label">Last contact</div>
         <div>{{ dossier.last_contact_at | fmt_dt }}</div>
-      </div>
-      <div>
-        <div class="label">Survey responses</div>
-        <div>{{ dossier.survey_responses | length }}</div>
       </div>
     </div>
     <p>{{ analysis.root_cause_theme }}</p>
