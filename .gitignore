@@ -2,3 +2,13 @@
 workshop.yaml
 *.pyc
 *service-description.txt
+
+# Python
+__pycache__/
+*.egg-info/
+build/
+dist/
+.venv/
+
+# csat-analyzer
+output/
