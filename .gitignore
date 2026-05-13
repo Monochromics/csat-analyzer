@@ -1,8 +1,6 @@
 .workshop.lock
 workshop.yaml
 *.pyc
-*service-description.txt
-
 # Python
 __pycache__/
 *.egg-info/
